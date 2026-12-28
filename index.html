@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الجدول الأسبوعي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma;background:linear-gradient(135deg,black,white);padding:15px;color:#1e293b}
+header{background:linear-gradient(135deg,white,black);color:#fff;padding:30px;border-radius:16px;text-align:center;margin-bottom:15px}
+header h1{font-size:24px}
+header p{opacity:.85;margin-top:5px;font-size:14px}
+.topbar{display:flex;justify-content:space-between;align-items:center;max-width:1150px;margin:0 auto 12px;flex-wrap:wrap;gap:10px}
+.user-info{background:#fff;padding:10px 16px;border-radius:50px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.box{background:linear-gradient(135deg,white,black );max-width:1150px;margin:0 auto 15px;padding:18px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.07)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+select,input{flex:1;min-width:140px;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}
+button{padding:11px 16px;border:none;border-radius:10px;color:#fff;font-weight:bold;cursor:pointer;font-size:14px}
+.btn-book{background:green}
+.btn-clear{background:red}
+.btn-login{background:green}
+.btn-logout{background:red}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.tabs button{background:#e2e8f0;color:#1e293b}
+.tabs button.active{background:black;color:#fff}
+.legend{display:flex;gap:15px;justify-content:center;font-weight:bold;font-size:14px;margin:10px 0;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:700px}
+th,td{border:1px solid #e2e8f0;padding:0;text-align:center;vertical-align:top}
+th{background:#0f2a4a;color:#fff;padding:12px 5px}
+td{height:90px}
+td.day-col{background:#f1f5f9;font-weight:bold;vertical-align:middle;width:90px}
+.cell-free{color:white;padding:10px;font-size:13px}
+.cell-free.admin{cursor:pointer}
+.cell-free.admin:hover{background:#f0fdf4}
+.cell-booked{padding:8px}
+.cell-booked.admin{cursor:pointer}
+.cell-booked b{display:block}
+.cell-booked small{color:#64748b}
+.wrap{overflow-x:auto}
+#msg{margin-top:10px;font-weight:bold;text-align:center}
+.spec-cs{background:#dbeafe}
+.spec-it{background:#dcfce7}
+.spec-eng{background:#fef9c3}
+.spec-bus{background:#fce7f3}
+.spec-acc{background:#e0e7ff}
+.spec-med{background:#ffedd5}
+.locked{opacity:.6;pointer-events:none}
+.login-box{max-width:400px;margin:60px auto;text-align:center}
+.login-box input{width:100%;margin-bottom:10px}
+.login-box button{width:100%}
+@media print{.topbar,header,.box:first-of-type{display:none} body{background:#fff}}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="box login-box">
+<h2 style="margin-bottom:5px">Welcome</h2>
+<p style="color:black;margin-bottom:15px">مع العزيمة والاصرار نحقق الأهداف❤✨</p>
+<input type="text" id="username" placeholder="اسم المستخدم">
+<input type="password" id="password" placeholder="كلمة السر ">
+<button class="btn-login" onclick="login()">Login DR</button>
+<button style="background:blue;margin-top:10px" onclick="guestLogin()"> Studens </button>
+<p id="loginMsg" style="color:red;font-weight:bold;margin-top:10px"></p>
+<p style="font-size:13px;color:white;margin-top:10px">أضغط لتسجيل كطالب</p>
+</div>
+
+<div id="mainApp" style="display:none">
+<header>
+<h1>Welcome to HABA Room</h1>
+<p>✨🙂Be smiling anytime, anywhere🙂🤍</p>
+</header>
+
+<div class="topbar">
+<div class="user-info" id="userInfo"> Aguest</div>
+<div style="display:flex;gap:8px">
+<button class="btn-logout" onclick="logout()">Exit</button>
+</div>
+</div>
+
+<div class="box" id="bookingForm">
+<h3 style="margin-bottom:12px">حجز Room </h3>
+<div class="row">
+<select id="spec">
+<option value="مختبرات">مختبرات</option>
+<option value="تقنية معلومات">تقنية معلومات</option>
+<option value="تمريض">تمريض</option>
+<option value="صيدلة">صيدلة</option>
+<option value="طب">طب</option>
+<option value="طب أسنان">طب أسنان</option>
+</select>
+<select id="levelSelect">
+<option value="المستوى 1">المستوى 1</option>
+<option value="المستوى 2">المستوى 2</option>
+<option value="المستوى 3">المستوى 3</option>
+<option value="المستوى 4">المستوى 4</option>
+<option value="المستوى 5">المستوى 5</option>
+</select>
+<select id="day">
+<option value="السبت">السبت</option>
+<option value="الأحد">الأحد</option>
+<option value="الاثنين">الاثنين</option>
+<option value="الثلاثاء">الثلاثاء</option>
+<option value="الأربعاء">الأربعاء</option>
+<option value="الخميس">الخميس</option>
+</select>
+<select id="time">
+<option value="08:00 - 10:00">08:00 - 10:00</option>
+<option value="10:30 - 12:30">10:30 - 12:30</option>
+<option value="01:00 - 03:00">01:00 - 03:00</option>
+<option value="03:00 - 05:00">03:00 - 05:00</option>
+</select>
+<select id="roomSelect">
+<option value="Room 1">Room 1</option>
+<option value="Room 2">Room 2</option>
+<option value="Room 3">Room 3</option>
+<option value="Room 4">Room 4</option>
+<option value="Room 5">Room 5</option>
+<option value="Room 6">Room 6</option>
+<option value="Room 7">Room 7</option>
+<option value="Room 8">Room 8</option>
+<option value="Room 9">Room 9</option>
+<option value="Room 10">Room 10</option>
+<option value="Room 11">Room 11</option>
+<option value="Room 12">Room 12</option>
+<option value="Room 13">Room 13</option>
+<option value="Room 14">Room 14</option>
+<option value="Lab IT">Lab IT</option>
+<option value="lab أسنان">lab أسنان</option>
+<option value="lab مختبرات">lab مختبرات</option>
+<option value="lab صيدلة">lab صيدلة</option>
+<option value="معمل المهارات">معمل المهارات</option>
+</select>
+</div>
+<div class="row" style="margin-top:10px">
+<input type="text" id="teacher" placeholder="المادة / المحاضر -  برمجة - د. أحمد">
+<input type="text" id="group" placeholder="المجموعة - A">
+<button class="btn-book" onclick="addBooking()">احجز ✅</button>
+<button class="btn-clear" onclick="clearAll()">مسح الكل</button>
+</div>
+<p id="msg"></p>
+</div>
+
+<div class="box">
+<h3 style="text-align:center;margin-bottom:12px" id="tableTitle"></h3>
+<div class="tabs" id="specTabs"></div>
+<div class="tabs" id="levelTabs"></div>
+<div class="tabs" id="roomTabs"></div>
+<div class="legend"><span></span><span></span><span id="roleHint">Hallo Frends</span></div>
+<div class="wrap">
+<table>
+<thead>
+<tr><th>اليوم / الزمن</th><th>08:00 - 10:00</th><th>10:30 - 12:30</th><th>01:00 - 03:00</th><th>03:00 ـ 05:00</th></tr>
+</thead>
+<tbody id="timetable"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<script>
+const days = ["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
+const times = ["08:00 - 10:00","10:30 - 12:30","01:00 - 03:00","03:00 - 05:00"];
+const specs = ["صيدلة","تمريض","مختبرات","طب","تقنية معلومات","طب أسنان"];
+const levels = ["المستوى 1","المستوى 2","المستوى 3","المستوى 4","المستوى 5",];
+const rooms = ["Room 1","Room 2","Room 5","Lab IT","Room 10","Room 12","Room 3","Room 4","Room 6","Room 7","Room 8","Room 9","Room 11","Room 13","Room 14","معمل المهارات","lab صيدلة","lab أسنان","lab مختبرات"];
+
+const specClass = {
+  "تقنية معلومات":"spec-it",
+  "تمريض":"spec-eng",
+  "صيدلة":"spec-bus",
+  "مختبرات":"spec-acc",
+  "طب":"spec-med",
+  "طب أسنان":"spec-acc"
+};
+
+const ADMIN_USER = "haba";
+const ADMIN_PASS = "3245";
+
+let isAdmin = false;
+let currentSpec = "طب";
+let currentLevel = "المستوى 1";
+let currentRoom = "Room 1";
+
+let bookings = JSON.parse(localStorage.getItem("uni_timetable_v2")) || [
+  {spec:"طب أسنان", level:"المستوى 2", day:"الأحد", time:"08:00 - 10:00", room:"Room 1", teacher:"برمجة - د. أحمد", group:"A"},
+  {spec:"طب", level:"المستوى 1", day:"الأحد", time:"10:30 - 12:30", room:"Room 1", teacher:"رياضيات - د. علي", group:"B"},
+  {spec:"تقنية معلومات", level:"المستوى 3", day:"الاثنين", time:"10:30 - 12:30", room:"Lab IT", teacher:"شبكات - أ. سارة", group:""},
+  {spec:"صيدلة", level:"المستوى 1", day:"الثلاثاء", time:"08:00 - 10:00", room:"Room 2", teacher:"- د. محمد", group:""},
+  {spec:"تمريض", level:"المستوى 2", day:"الأربعاء", time:"10:30 - 12:30", room:"Room 5", teacher:"- د. منى", group:""},
+  {spec:"مختبرات", level:"المستوى 3", day:"الخميس", time:"08:00 - 10:00", room:"Room 2", teacher:"- أ. خالد", group:""}
+];
+
+function save(){ localStorage.setItem("uni_timetable_v2", JSON.stringify(bookings)); }
+function findBooking(day,time,room){ return bookings.find(b=>b.day===day && b.time===time && b.room===room); }
+function findStudentBooking(day,time){ return bookings.find(b=>b.spec===currentSpec && b.level===currentLevel && b.day===day && b.time===time); }
+
+function login(){
+  let u = document.getElementById("username").value.trim();
+  let p = document.getElementById("password").value.trim();
+  if(u===ADMIN_USER && p===ADMIN_PASS){
+    isAdmin = true;
+    showApp(" هلا DR");
+  } else {
+    document.getElementById("loginMsg").textContent = "❌اسم المستخدم أو كلمة السر EROR";
+  }
+}
+function guestLogin(){
+  isAdmin = false;
+  showApp("Hallo Frends");
+}
+function showApp(text){
+  document.getElementById("loginScreen").style.display="none";
+  document.getElementById("mainApp").style.display="block";
+  document.getElementById("userInfo").textContent = text;
+  document.getElementById("bookingForm").style.display = isAdmin ? "block" : "none";
+  document.getElementById("roleHint").textContent = isAdmin ? "" : "";
+  render();
+}
+function logout(){
+  isAdmin = false;
+  document.getElementById("mainApp").style.display="none";
+  document.getElementById("loginScreen").style.display="block";
+  document.getElementById("username").value="";
+  document.getElementById("password").value="";
+  document.getElementById("loginMsg").textContent="";
+}
+
+function renderTabs(){
+  let st=document.getElementById("specTabs"); st.innerHTML="";
+  specs.forEach(s=>{
+    let btn=document.createElement("button");
+    btn.textContent=s; btn.className=s===currentSpec?"active":"";
+    btn.onclick=()=>{ currentSpec=s; document.getElementById("spec").value=s; render(); };
+    st.appendChild(btn);
+  });
+
+  let lt=document.getElementById("levelTabs"); lt.innerHTML="";
+  levels.forEach(l=>{
+    let btn=document.createElement("button");
+    btn.textContent=l; btn.className=l===currentLevel?"active":"";
+    btn.onclick=()=>{ currentLevel=l; document.getElementById("levelSelect").value=l; render(); };
+    lt.appendChild(btn);
+  });
+
+  let rt=document.getElementById("roomTabs"); rt.innerHTML="";
+  rt.style.display = isAdmin ? "flex" : "none";
+  if(isAdmin){
+    rooms.forEach(r=>{
+      let btn=document.createElement("button");
+      btn.textContent=r; btn.className=r===currentRoom?"active":"";
+      btn.onclick=()=>{ currentRoom=r; document.getElementById("roomSelect").value=r; render(); };
+      rt.appendChild(btn);
+    });
+    document.getElementById("tableTitle").textContent=`جدول ${currentSpec} - ${currentLevel} - ${currentRoom}`;
+  }else{
+    document.getElementById("tableTitle").textContent=` جدول ${currentSpec} - ${currentLevel} الأسبوعي`;
+  }
+}
+
+function render(){
+  renderTabs();
+  let tbody=document.getElementById("timetable"); tbody.innerHTML="";
+  days.forEach(day=>{
+    let tr=document.createElement("tr");
+    tr.innerHTML=`<td class="day-col">${day}</td>`;
+    times.forEach(time=>{
+      let b = isAdmin ? findBooking(day,time,currentRoom) : findStudentBooking(day,time);
+      let td=document.createElement("td");
+      if(b){
+        td.className="cell-booked "+(specClass[b.spec]||"")+(isAdmin?" admin":"");
+        if(isAdmin){
+          td.innerHTML=`<b>🔴 ${b.spec} - ${b.level}</b><b>${b.teacher}</b><small>${b.group||""}</small><br><small>اضغط للإلغاء</small>`;
+          td.onclick=()=>{ if(confirm(`تلغي حجز ${currentRoom}؟\n${b.spec} - ${b.level} - ${b.teacher}\n${day} ${time}`)){ bookings=bookings.filter(x=>x!==b); save(); render(); } };
+        }else{
+          td.innerHTML=`<b>${b.teacher}</b><small>${b.group||""}</small><b style="color:#0f2a4a;margin-top:5px">📍 ${b.room}</b>`;
+        }
+      } else {
+        td.className="cell-free "+(isAdmin?"admin":"");
+        td.innerHTML= isAdmin ? `🟢 متاح<br><small>اضغط للحجز</small>` : `— فاضي —`;
+        if(isAdmin){
+          td.onclick=()=>{
+            document.getElementById("spec").value=currentSpec;
+            document.getElementById("levelSelect").value=currentLevel;
+            document.getElementById("day").value=day;
+            document.getElementById("time").value=time;
+            document.getElementById("roomSelect").value=currentRoom;
+            document.getElementById("teacher").focus();
+            window.scrollTo({top:0,behavior:"smooth"});
+          };
+        }
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function addBooking(){
+  if(!isAdmin){ alert("لازم تكون أدمن عشان تحجز"); return; }
+  let spec=document.getElementById("spec").value;
+  let level=document.getElementById("levelSelect").value;
+  let day=document.getElementById("day").value;
+  let time=document.getElementById("time").value;
+  let room=document.getElementById("roomSelect").value;
+  let teacher=document.getElementById("teacher").value.trim();
+  let group=document.getElementById("group").value.trim();
+  let msg=document.getElementById("msg");
+  if(!teacher){ msg.style.color="red"; msg.textContent="❌ اكتب المادة / المحاضر أولاً"; return; }
+  if(findBooking(day,time,room)){
+    let ex=findBooking(day,time,room);
+    msg.style.color="red"; msg.textContent=`❌ ${room} محجوزة يوم ${day} - ${time} بواسطة ${ex.spec} - ${ex.level} - ${ex.teacher}`;
+    return;
+  }
+  bookings.push({spec,level,day,time,room,teacher,group});
+  save(); currentSpec=spec; currentLevel=level; currentRoom=room; render();
+  msg.style.color="green"; msg.textContent=`✅ تم حجز ${room} لـ ${spec} - ${level} يوم ${day} - ${time}`;
+  document.getElementById("teacher").value=""; document.getElementById("group").value="";
+}
+
+function clearAll(){
+  if(!isAdmin) return;
+  if(confirm("تمسح كل حجوزات الجامعة؟")){ bookings=[]; save(); render(); }
+}
+</script>
+</body>
+</html>
